@@ -59,6 +59,25 @@ class CommitTool:
             display_warning("No changes to commit.")
             return
 
+        message = self.build_message()
+
+        if message is None:
+            return
+
+        if self.settings.dry_run:
+            display_warning("[DRY-RUN] Commit and push skipped.")
+        else:
+            self.git_service.commit(message)
+
+            if self.settings.push:
+                self.__push_to_remote(branch)
+
+    def build_message(self) -> str | None:
+        """Build the message for the current changes, confirming it with the user.
+
+        Returns:
+            str: The commit message, or None if the user aborted.
+        """
         if self.settings.mode is None:
             mode = choose(
                 "Set your commit mode",
@@ -73,7 +92,7 @@ class CommitTool:
             }[self.settings.mode]
 
         if mode == 2:
-            return
+            return None
 
         action = {
             0: lambda: self.__llm_commit(),
@@ -83,7 +102,7 @@ class CommitTool:
         message = action[mode]()
 
         if message is None:
-            return
+            return None
 
         display_info(
             Panel(
@@ -100,20 +119,9 @@ class CommitTool:
             )
 
             if not keep:
-                message = self.__manual_commit()
+                return self.__manual_commit()
 
-                if message is None:
-                    return
-
-                return
-
-        if self.settings.dry_run:
-            display_warning("[DRY-RUN] Commit and push skipped.")
-        else:
-            self.git_service.commit(message)
-
-            if self.settings.push:
-                self.__push_to_remote(branch)
+        return message
 
     def __llm_commit(self):
         """Commit using LLM."""

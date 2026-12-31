@@ -37,7 +37,8 @@ class VersioningTool:
         self.services: Services = services
         self.settings: VersioningSettings = settings
 
-    def is_valid_semver(self, version: str) -> bool:
+    @staticmethod
+    def is_valid_semver(version: str) -> bool:
         """Check if version string is valid SemVer format.
 
         Args:

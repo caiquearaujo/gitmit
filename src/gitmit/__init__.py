@@ -6,6 +6,7 @@ from .services.git import GitService
 from .tools.analyze import AnalyzeTool
 from .tools.commit import CommitSettings, CommitTool
 from .tools.config import ConfigTool
+from .tools.flow import FlowFinishSettings, FlowStartSettings, FlowTool
 from .tools.init import InitSettings, InitTool
 from .tools.merge import MergeSettings, MergeTool
 from .tools.update import UpdateTool
@@ -19,7 +20,7 @@ from .utils.terminal import (
     display_warning,
 )
 
-__VERSION__ = "0.6.1"
+__VERSION__ = "0.7.0"
 __REPO__ = "caiquearaujo/gitmit"
 config = init()
 
@@ -92,6 +93,22 @@ def startup(args):
                 push=args.push,
             ),
         ).run(),
+        "flow": {
+            "start": lambda: FlowTool(service, services=config).start(
+                FlowStartSettings(branch=args.branch)
+            ),
+            "finish": lambda: FlowTool(service, services=config).finish(
+                FlowFinishSettings(
+                    push=args.push,
+                    no_main=args.no_main,
+                    keep=args.keep,
+                    tag=args.tag,
+                    force=args.force,
+                    mode=args.mode,
+                    brief=args.brief,
+                )
+            ),
+        },
         "versioning": lambda: VersioningTool(
             service,
             services=config,

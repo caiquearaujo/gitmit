@@ -2,7 +2,13 @@
 
 from typing import TYPE_CHECKING
 
-from git import Git, InvalidGitRepositoryError, NoSuchPathError, Repo
+from git import (
+    Git,
+    GitCommandError,
+    InvalidGitRepositoryError,
+    NoSuchPathError,
+    Repo,
+)
 
 if TYPE_CHECKING:
     from git.remote import Remote
@@ -74,6 +80,14 @@ class GitService:
             message (str): A commit message.
         """
         self.git.add("--all")
+        self.git.commit("-m", message)
+
+    def commitStaged(self, message: str) -> None:
+        """Commit only what is already staged.
+
+        Args:
+            message (str): A commit message.
+        """
         self.git.commit("-m", message)
 
     def currentBranch(self) -> str:
@@ -177,6 +191,144 @@ class GitService:
             branch (str): The name of the branch to merge.
         """
         self.git.merge(branch, "--no-ff")
+
+    def mergeSquash(self, branch: str) -> None:
+        """Stage all changes of a branch into the current one, without committing.
+
+        Args:
+            branch (str): The name of the branch to squash.
+        """
+        self.git.merge("--squash", branch)
+
+    def fastForward(self, ref: str) -> None:
+        """Fast-forward the current branch, failing when it is not possible.
+
+        Args:
+            ref (str): The reference to move forward to.
+        """
+        self.git.merge("--ff-only", ref)
+
+    def conflictedFiles(self) -> list[str]:
+        """Get the files with unsolved merge conflicts.
+
+        Returns:
+            list[str]: The path of each file.
+        """
+        return self.git.diff("--name-only", "--diff-filter=U").splitlines()
+
+    def resetMerge(self) -> None:
+        """Discard an unfinished merge, refusing to lose other local changes."""
+        self.git.reset("--merge")
+
+    def fetch(self, remote: str = "origin") -> None:
+        """Fetch a remote.
+
+        Args:
+            remote (str): The name of the remote (default: origin).
+        """
+        self.git.fetch(remote)
+
+    def isValidBranchName(self, branch: str) -> bool:
+        """Check if git accepts the name for a branch.
+
+        Args:
+            branch (str): The name to check.
+
+        Returns:
+            bool: True if the name is valid, False otherwise.
+        """
+        return self.__succeeds("check-ref-format", "--branch", branch)
+
+    def branchExists(self, branch: str) -> bool:
+        """Check if a local branch exists.
+
+        Args:
+            branch (str): The name of the branch.
+
+        Returns:
+            bool: True if the branch exists, False otherwise.
+        """
+        return self.__succeeds(
+            "show-ref", "--verify", "--quiet", f"refs/heads/{branch}"
+        )
+
+    def remoteBranchExists(self, branch: str, remote: str = "origin") -> bool:
+        """Check if a remote branch is known locally, as of the last fetch.
+
+        Args:
+            branch (str): The name of the branch.
+            remote (str): The name of the remote (default: origin).
+
+        Returns:
+            bool: True if the branch exists, False otherwise.
+        """
+        return self.__succeeds(
+            "show-ref", "--verify", "--quiet", f"refs/remotes/{remote}/{branch}"
+        )
+
+    def isAncestor(self, ancestor: str, ref: str) -> bool:
+        """Check if a reference already contains another one.
+
+        Args:
+            ancestor (str): The reference that should be contained.
+            ref (str): The reference that should contain it.
+
+        Returns:
+            bool: True if ref contains ancestor, False otherwise.
+        """
+        return self.__succeeds("merge-base", "--is-ancestor", ancestor, ref)
+
+    def commitOf(self, branch: str) -> str:
+        """Get the commit hash a local branch points to.
+
+        Args:
+            branch (str): The name of the branch.
+
+        Returns:
+            str: The commit hash.
+        """
+        return str(self.git.rev_parse("--verify", f"refs/heads/{branch}"))
+
+    def moveBranch(self, branch: str, commit: str) -> None:
+        """Point a branch that is not checked out to another commit.
+
+        Args:
+            branch (str): The name of the branch.
+            commit (str): The commit hash.
+        """
+        self.git.branch("-f", branch, commit)
+
+    def deleteBranch(self, branch: str) -> None:
+        """Delete a local branch, even when git does not see it as merged.
+
+        Args:
+            branch (str): The name of the branch.
+        """
+        self.git.branch("-D", branch)
+
+    def pushAtomic(self, refs: list[str], remote: str = "origin") -> None:
+        """Push many references at once: all are accepted, or none.
+
+        Args:
+            refs (list[str]): The branches and tags to push.
+            remote (str): The name of the remote (default: origin).
+        """
+        self.git.push("--atomic", "-u", remote, *refs)
+
+    def __succeeds(self, *command: str) -> bool:
+        """Run a git command that answers with its exit code.
+
+        Raises:
+            GitCommandError: If git failed instead of answering.
+        """
+        try:
+            self.git.execute(["git", *command])
+            return True
+        except GitCommandError as e:
+            if e.status == 1 or command[0] == "check-ref-format":
+                return False
+
+            raise
 
     def tagExists(self, tag_name: str) -> bool:
         """Check if a tag exists.

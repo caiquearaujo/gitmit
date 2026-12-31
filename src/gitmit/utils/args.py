@@ -224,6 +224,76 @@ def __versioning_parser(subparsers: "_SubParsers") -> argparse.ArgumentParser:
     return parser
 
 
+def __flow_parser(subparsers: "_SubParsers") -> argparse.ArgumentParser:
+    parser = subparsers.add_parser(
+        "flow", help="Start a working branch from dev and finish it into dev and main."
+    )
+    actions = parser.add_subparsers(
+        dest="action", help="Action to be executed.", required=True
+    )
+
+    start = actions.add_parser("start", help="Create a local branch from dev.")
+
+    _ = start.add_argument(
+        "branch",
+        help="Name of the new branch (e.g., version/1.2.0).",
+        type=str,
+    )
+
+    finish = actions.add_parser(
+        "finish", help="Squash the current branch into dev and merge dev into main."
+    )
+
+    _ = finish.add_argument(
+        "--push",
+        help="Push dev and main to remote at once, then delete the local branch.",
+        action="store_true",
+    )
+
+    _ = finish.add_argument(
+        "--no-main",
+        help="Stop after the squash into dev.",
+        action="store_true",
+    )
+
+    _ = finish.add_argument(
+        "--keep",
+        help="Keep the local branch after pushing.",
+        action="store_true",
+    )
+
+    _ = finish.add_argument(
+        "--tag",
+        help="Tag main with the version of the branch name (version/1.2.0 creates 1.2.0).",
+        action="store_true",
+    )
+
+    _ = finish.add_argument(
+        "--force",
+        help="Do not ask for confirmation before committing the squash.",
+        action="store_true",
+    )
+
+    _ = finish.add_argument(
+        "-m",
+        "--mode",
+        help="Set the mode of the squash commit.",
+        type=str,
+        choices=["manual", "ai"],
+        default="ai",
+    )
+
+    _ = finish.add_argument(
+        "-b",
+        "--brief",
+        help="Type a brief summary of the changes.",
+        type=str,
+        default=None,
+    )
+
+    return parser
+
+
 def parse_args(version: str) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="GitMit",
@@ -257,6 +327,7 @@ def parse_args(version: str) -> argparse.Namespace:
     _ = subparsers.add_parser("analyze", help="Analyze current changes.")
 
     _ = __commit_parser(subparsers)
+    _ = __flow_parser(subparsers)
     _ = __init_parser(subparsers)
     _ = __merge_parser(subparsers)
     _ = __update_parser(subparsers)

@@ -1,6 +1,6 @@
 # Gitmit
 
-![Python](https://img.shields.io/badge/python-3.10+-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.6.1-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge) ![UV](https://img.shields.io/badge/uv-package%20manager-blueviolet?style=for-the-badge)
+![Python](https://img.shields.io/badge/python-3.10+-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.7.0-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge) ![UV](https://img.shields.io/badge/uv-package%20manager-blueviolet?style=for-the-badge)
 
 ![Gitmit Preview](./gitmit-preview.png)
 
@@ -223,6 +223,35 @@ When committing, you'll be presented with two options:
 
 1. 🤖 Generated: AI will analyze your changes and generate an appropriate commit message;
 2. 🥵 Manual: You can manually create a commit message following the standardized format.
+
+### Flow
+
+It will be used to handle the whole life of a working branch: create it from `dev`, then squash it into `dev` and merge `dev` into `main`.
+
+```bash
+gitmit flow start <branch>
+gitmit flow finish [options]
+```
+
+`start` updates `dev` and creates the branch only locally. `finish` must run from the working branch, and the squash commit message is generated as in the `commit` command. If anything fails (e.g. a conflict or a refused push), all branches are restored and you go back to the working branch.
+
+Options for `finish`:
+
+- `--push`: Push `dev` and `main` at once, then delete the local branch. Without it, nothing is pushed and the branch is kept;
+- `--no-main`: Stop after the squash into `dev`;
+- `--keep`: Keep the local branch after pushing;
+- `--tag`: Tag `main` with the version of the branch name (`version/1.2.0` creates `1.2.0`);
+- `--force`: Skip confirmation before committing;
+- `-m, --mode`: Set the mode of the commit. Available options: `manual` or `ai`;
+- `-b, --brief`: Type a brief summary of the changes.
+
+Example:
+
+```bash
+gitmit flow start version/1.2.0
+gitmit commit
+gitmit flow finish --push --tag
+```
 
 ### Update
 
