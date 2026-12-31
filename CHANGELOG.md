@@ -42,3 +42,9 @@
 ## v0.6.1 at 2026-01-14
 
 - [Fix] Claude Code introduced an implicit bug when fixing types, cannot init a repository this way. Now it's fixed.
+
+## v0.7.0 at 2026-12-31
+
+- [Add] Add `flow start` command to create a local working branch from `dev`;
+- [Add] Add `flow finish` command to squash the working branch into `dev` and merge `dev` into `main`;
+- [Fix] Refusing the commit preview and typing a manual message now commits it, instead of discarding it.

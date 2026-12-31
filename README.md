@@ -1,6 +1,6 @@
 # Gitmit
 
-![Python](https://img.shields.io/badge/language-python-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.5.0-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge)
+![Python](https://img.shields.io/badge/python-3.10+-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.7.0-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge) ![UV](https://img.shields.io/badge/uv-package%20manager-blueviolet?style=for-the-badge)
 
 ![Gitmit Preview](./gitmit-preview.png)
 
@@ -50,6 +50,8 @@ The main goal for this feature is keeping track the token usage across different
 
 ### From Source
 
+This project uses [UV](https://docs.astral.sh/uv/) as the package manager.
+
 1. Clone the repository:
 
    ```bash
@@ -57,23 +59,26 @@ The main goal for this feature is keeping track the token usage across different
    cd gitmit
    ```
 
-2. Create and activate a virtual environment:
+2. Install UV (if not already installed):
 
    ```bash
-   python -m venv .venv
-   source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+   # On macOS and Linux
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+
+   # On Windows
+   powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
    ```
 
-3. Install dependencies:
+3. Install dependencies and set up the environment:
 
    ```bash
-   pip install -r requirements.txt
+   uv sync
    ```
 
 4. Build the executable:
 
    ```bash
-   python build.py
+   uv run python build.py
    ```
 
 5. Move the file to `/usr/local/bin/gitmit` or any other directory you want:
@@ -91,6 +96,29 @@ The main goal for this feature is keeping track the token usage across different
    ```
 
 > When you set another bin directory, you need to update the `PATH` environment variable to include the new directory.
+
+### Development
+
+After setting up with UV, you can run the project in development mode:
+
+```bash
+# Run gitmit directly
+uv run gitmit [command]
+
+# Or activate the virtual environment
+source .venv/bin/activate
+gitmit [command]
+```
+
+To add new dependencies:
+
+```bash
+# Add a runtime dependency
+uv add <package>
+
+# Add a development dependency
+uv add --group dev <package>
+```
 
 ## Configuration
 
@@ -195,6 +223,35 @@ When committing, you'll be presented with two options:
 
 1. 🤖 Generated: AI will analyze your changes and generate an appropriate commit message;
 2. 🥵 Manual: You can manually create a commit message following the standardized format.
+
+### Flow
+
+It will be used to handle the whole life of a working branch: create it from `dev`, then squash it into `dev` and merge `dev` into `main`.
+
+```bash
+gitmit flow start <branch>
+gitmit flow finish [options]
+```
+
+`start` updates `dev` and creates the branch only locally. `finish` must run from the working branch, and the squash commit message is generated as in the `commit` command. If anything fails (e.g. a conflict or a refused push), all branches are restored and you go back to the working branch.
+
+Options for `finish`:
+
+- `--push`: Push `dev` and `main` at once, then delete the local branch. Without it, nothing is pushed and the branch is kept;
+- `--no-main`: Stop after the squash into `dev`;
+- `--keep`: Keep the local branch after pushing;
+- `--tag`: Tag `main` with the version of the branch name (`version/1.2.0` creates `1.2.0`);
+- `--force`: Skip confirmation before committing;
+- `-m, --mode`: Set the mode of the commit. Available options: `manual` or `ai`;
+- `-b, --brief`: Type a brief summary of the changes.
+
+Example:
+
+```bash
+gitmit flow start version/1.2.0
+gitmit commit
+gitmit flow finish --push --tag
+```
 
 ### Update
 
