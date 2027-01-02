@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gitmit"
-version = "0.7.0"
+version = "0.7.1"
 description = "Gitmit is a tool that helps you to manage your git repositories."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -16,6 +16,7 @@ dependencies = [
     "requests>=2.32.5",
     "rich>=14.0.0",
     "tiktoken>=0.9.0",
+    "typing-extensions>=4.12.0",
 ]
 authors = [
     { name = "Caique Araujo", email = "caique@piggly.com.br" }

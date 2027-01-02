@@ -1,10 +1,9 @@
 """Google LLM service."""
 
-from typing import override
-
 from git import Repo
 from google import genai
 from google.genai import types as genai_types
+from typing_extensions import override
 
 from ..resources import llms
 from ..resources.types import CommitMessage

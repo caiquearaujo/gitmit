@@ -20,7 +20,7 @@ from .utils.terminal import (
     display_warning,
 )
 
-__VERSION__ = "0.7.0"
+__VERSION__ = "0.7.1"
 __REPO__ = "caiquearaujo/gitmit"
 config = init()
 

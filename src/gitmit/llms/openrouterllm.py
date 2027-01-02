@@ -1,10 +1,11 @@
 """OpenRouter LLM service."""
 
-from typing import Any, override
+from typing import Any
 
 import requests
 import tiktoken
 from git import Repo
+from typing_extensions import override
 
 from ..resources import llms
 from ..resources.types import CommitMessage
