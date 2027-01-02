@@ -48,3 +48,8 @@
 - [Add] Add `flow start` command to create a local working branch from `dev`;
 - [Add] Add `flow finish` command to squash the working branch into `dev` and merge `dev` into `main`;
 - [Fix] Refusing the commit preview and typing a manual message now commits it, instead of discarding it.
+
+## v0.7.1 at 2027-01-02
+
+- [Fix] The PEX file now runs on any Python from 3.10 to 3.14, instead of only the version used to build it;
+- [Fix] Cannot run on Python 3.10 and 3.11 because of an import available only since 3.12.

@@ -170,7 +170,7 @@ wheels = [
 
 [[package]]
 name = "gitmit"
-version = "0.7.0"
+version = "0.7.1"
 source = { editable = "." }
 dependencies = [
     { name = "gitpython" },
@@ -180,6 +180,7 @@ dependencies = [
     { name = "requests" },
     { name = "rich" },
     { name = "tiktoken" },
+    { name = "typing-extensions" },
 ]
 
 [package.dev-dependencies]
@@ -197,6 +198,7 @@ requires-dist = [
     { name = "requests", specifier = ">=2.32.5" },
     { name = "rich", specifier = ">=14.0.0" },
     { name = "tiktoken", specifier = ">=0.9.0" },
+    { name = "typing-extensions", specifier = ">=4.12.0" },
 ]
 
 [package.metadata.requires-dev]

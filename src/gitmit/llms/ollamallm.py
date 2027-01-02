@@ -1,10 +1,9 @@
 """Ollama LLM service."""
 
-from typing import override
-
 import tiktoken
 from git import Repo
 from ollama import Client
+from typing_extensions import override
 
 from ..resources import llms
 from ..resources.types import CommitMessage

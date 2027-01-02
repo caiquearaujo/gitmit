@@ -1,6 +1,6 @@
 # Gitmit
 
-![Python](https://img.shields.io/badge/python-3.10+-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.7.0-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge) ![UV](https://img.shields.io/badge/uv-package%20manager-blueviolet?style=for-the-badge)
+![Python](https://img.shields.io/badge/python-3.10+-green?style=for-the-badge) ![Version](https://img.shields.io/badge/version-v0.7.1-purple?style=for-the-badge) ![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=for-the-badge) ![UV](https://img.shields.io/badge/uv-package%20manager-blueviolet?style=for-the-badge)
 
 ![Gitmit Preview](./gitmit-preview.png)
 
